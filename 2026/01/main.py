@@ -16,3 +16,5 @@ for x in a:
 order = sorted(cts.keys(), key=lambda k: cts[k], reverse=True)
 k1, k2, k3, *_ = order
 print(k1 * k2 * k3)
+k1, k2, k3, *_ = order[::-1]
+print(k1 * k2 * k3)
