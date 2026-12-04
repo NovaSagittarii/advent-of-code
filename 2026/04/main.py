@@ -8,9 +8,7 @@ arrayint = lambda arr: list(int(x) for x in arr)
 SLOPE = list(">v<^")
 DIR = ((0, 1), (1, 0), (0, -1), (-1, 0))
 
-ans_p1 = 0
-for line in lines:
-    s = line
+def solve(s):
     n = len(s)
     ok = False
     for k in range(1, n+1):
@@ -22,8 +20,13 @@ for line in lines:
         for r in ref:
             if len(r) >= 2: break
         else:
-            ans_p1 += k
-            break
+            return k
     else:
         raise ValueError()
+
+ans_p1 = 0
+for line in lines:
+    ans_p1 += solve(line)
+
 print(ans_p1)
+print(solve("".join(lines)))
