@@ -14,9 +14,10 @@ print(ops)
 
 qq, q = ["0"], []
 vis = set()
-for x in range(3+1):
+for x in range(999999):
     while qq:
         x = qq.pop()
+        if len(x) > 4: continue
         if x in vis: continue
         vis.add(x)
 
@@ -33,12 +34,10 @@ for x in range(3+1):
                 nx = str(int(x) // int(op[1:]))
                 q.append(nx)
             elif len(op) > 1 and op[1] == "-":
-                print(op, "??")
                 nx = x.replace(op[0], op[-1])
-                print(x, nx, op[1], op[-1])
                 q.append(nx)
             else:
                 q.append(x + op)
     q, qq = qq, q
 print(sum(set(map(int, vis))))
-print(sorted(set(map(int, vis))))
+# print(sorted(set(map(int, vis))))
