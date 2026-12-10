@@ -1,5 +1,5 @@
-import math
-import re
+import heapq
+from collections import deque
 import sys
 lines = [line.strip() for line in sys.stdin]
 arrayint = lambda arr: list(int(x) for x in arr)
@@ -36,48 +36,45 @@ def solve(a):
     for i in range(n):
         for j, c in enumerate(a[i]):
             if c == "@": ans += dist[i][j]
-    return ans
 
-res = [solve(s.split()) for s in sections]
-ans = 1
-for x in res: ans *= x
-print(ans)
-
-print()
-def solve2(a):
-    n = len(a)
-    m = len(a[0])
     vis = set()
     q = []
     for i in range(n):
         for j, c in enumerate(a[i]):
             if c == "@": q.append((i, j))
-    q = [tuple(q)]
-    depth = 0
-    while q:
-        print("\r", depth, len(q))
-        nq = []
-        for zij in q:
-            for i, j in zij:
-                if a[i][j] != 'S': break
-            else:
-                return depth
-            for di, dj in DIR:
-            # print(nq, "go", "RRRRDLLLLDDDDRRUURRDD"[depth])
-            # for di, dj in [DIR[SLOPE.index("RRRRDLLLLDDDDRRUURRDD"[depth])]]:
-                xij = tuple((i, j) if a[i+di][j+dj] == '#' else (i+di, j+dj) for i, j in zij)
-                if xij in vis: continue
-                vis.add(xij)
-                nq.append(xij)
-        # print(q, "nq->", nq)
-        q = nq
-        depth += 1
-        # print(q)
-    # for x in dist: print(*x)
-    return -1
+    k = len(q)
+    print(n, m, k, ans)
+    print("totstate", ((n-2)*(m-2))**k)
+    # return (ans, 0)
 
-res2 = [solve2(s.split()) for s in sections]
+    def cost(xij, d):
+        # disable max for test case 1, 2, 5
+        FACTOR = 1 if k >= 5 else 0
+        return max(dist[i][j] for i, j in xij) * k//5*FACTOR  + sum(dist[i][j] for i, j in xij) + d * k
+    q = [(cost(q, 0), 0, tuple(q))]
+    while q:
+        _cost, depth, zij = heapq.heappop(q)
+        if len(q) & 0xfff == 0xfff: print(_cost, len(q), len(vis), end="\r")
+        for i, j in zij:
+            if a[i][j] != 'S': break
+        else:
+            return (ans, depth)
+        for di, dj in DIR:
+        # print(nq, "go", "RRRRDLLLLDDDDRRUURRDD"[depth])
+        # for di, dj in [DIR[SLOPE.index("RRRRDLLLLDDDDRRUURRDD"[depth])]]:
+            xij = tuple((i, j) if a[i+di][j+dj] == '#' else (i+di, j+dj) for i, j in zij)
+            if xij in vis: continue
+            vis.add(xij)
+            heapq.heappush(q, (cost(xij, depth), depth+1, xij))
+
+res = [solve(s.split()) for s in sections]
+ans = 1
 ans2 = 1
-print(res2)
-for x in res2: ans2 *= x
+for x, y in res:
+    ans *= x
+    ans2 *= y
+print([y for x, y in res])
+print(ans)
 print(ans2)
+# [25, 25, 37, 79, 513]            +max//5 (iirc, maybe //4)
+# [25, ?, ?, 79, 513] lower bound 0*max
